@@ -37,3 +37,14 @@ zip-safe = false
 
 [tool.setuptools.packages.find]
 where = ["python"]
+
+[tool.cibuildwheel]
+build = "cp39-* cp31[0-5]-*"
+archs = ["native"]
+skip = "*-musllinux_*"
+test-sources = ["tests/test_api.py"]
+test-command = "python tests/test_api.py"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
