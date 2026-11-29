@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Fastlambert Next, please cite this software and the algorithm papers listed in REFERENCES.bib."
+title: "Fastlambert Next"
+type: software
+version: 0.2.0
+date-released: 2026-11-01
+authors:
+  - family-names: Cahilly
+    given-names: Lundeen
+repository-code: "https://github.com/lundeen06/fastlambert-next"
+url: "https://github.com/lundeen06/fastlambert-next"
+license: MIT

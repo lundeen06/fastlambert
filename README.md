@@ -1,81 +1,135 @@
-# Fastlambert Next — experimental v0.2
+# fastlambert-next
 
-Zero-revolution, unperturbed two-body Lambert solving in binary64. Cartesian endpoints and flight time in; both terminal velocity vectors out. Short- and long-way arcs, elliptic/parabolic/hyperbolic solutions, explicit statuses and analytic time-of-flight residual verification.
+A fast, zero-revolution Lambert solver for large CPU batches. Cartesian endpoints and flight time go in; both terminal velocity vectors come out.
 
-**Measured result:** on one AMD EPYC 9V74 CPU thread, the AVX-512 batch backend achieved **41.34–66.03 ns per full solve** in the primary held-out throughput benchmark: **3.64–5.80×** faster than ivLam2 v2.50's native zero-revolution batch API. This is batch throughput, not isolated-call latency. Independent 80-digit tests found maximum normalized velocity errors of **5.94e-15** over 10,436 cases and **1.64e-14** over a separate 3,252-case heterogeneous batch test. See [REPORT.md](REPORT.md) for distributions, raw files, limitations and competing accuracy statistics.
+On one AMD EPYC 9V74 thread, the AVX-512 backend sustained **15.1–24.2 million full solves/second**: **3.6–5.8× faster than ivLam2's native batch API** and **6.5–11.8× faster than Gooding** in the measured workloads. Every accepted result still passes an analytical time-of-flight residual check.
 
-The substantive changes are a physics-normalized, offline-fitted polynomial residual expert that often needs **no root correction**, an eight-lane vector kernel, and cancellation-resistant geometry. This is not an MLP or a claim of a worldwide record.
+**Fastlambert Next was the fastest implementation in this benchmark on all three workloads.**
 
-## Build
+![Single-thread throughput comparison](https://raw.githubusercontent.com/lundeen06/fastlambert-next/main/assets/throughput-comparison.svg)
+
+These are steady-state batch-throughput results on one machine, not isolated-call latency or an all-hardware world record. The winning path requires x86-64 Linux, AVX-512, and glibc libmvec. See the [full report](REPORT.md) for the exact distributions, raw trials, compiler flags, limitations, and independent-seed repeat.
+
+## Install
+
+Install the portable Python package directly from GitHub:
 
 ```bash
-make
+pip install "fastlambert-next @ git+https://github.com/lundeen06/fastlambert-next.git"
 ```
 
-Requires a C++17 compiler and Python 3 for the build script. The runtime core has no Python dependency. On compatible x86-64 Linux, the build selects AVX-512 plus glibc libmvec. Other platforms select the portable scalar backend automatically. `make portable` explicitly disables the architecture-specific batch backend. Native binaries are compiled for the build host; rebuild rather than moving them to a less-capable CPU. There is no runtime CPU dispatch. Windows is not tested.
+Or, from a clone:
 
-**Apple Silicon does not use this AVX-512 backend.** The portable C++ core is provided, but no Apple Silicon timing or cross-platform validation was performed. Do not extrapolate the CPU benchmark to a Mac or to a GPU.
+```bash
+pip install .
+```
 
-Do not compile with `-ffast-math`: invalid-input guards, compensated arithmetic and residual checks depend on IEEE semantics. Normal masked floating-point exceptions are assumed; an invalid SIMD lane may execute irrelevant arithmetic before falling back.
+The default pip build is portable. On a compatible x86-64 Linux machine, opt into the measured AVX-512 backend:
 
-## Python batches
+```bash
+FASTLAMBERT2_NATIVE=1 pip install .
+```
 
-Requires NumPy. Run with `PYTHONPATH=python`, or add this project's `python` directory to the import path.
+Native builds use `-march=native` and must remain on a compatible CPU. The package requires Python 3.9+, NumPy, and a C++17 compiler. Windows is not tested.
+
+## Use
 
 ```python
 import numpy as np
 from fastlambert2 import solve_batch
 
-solutions = solve_batch(
+solution = solve_batch(
     r1=[5000.0, 10000.0, 2100.0],
     r2=[-14600.0, 2500.0, 7000.0],
     tof=np.linspace(1800.0, 7200.0, 100_000),
     mu=398600.4418,
-    long_way=False,
 )
-assert solutions.failures == 0
-v1, v2 = solutions.v1, solutions.v2   # (100000, 3), km/s
-print(solutions.backend)
+
+assert solution.failures == 0
+print(solution.v1.shape, solution.backend)
 ```
 
-Endpoints can each be `(3,)` or `(N,3)`; time and direction can be scalar or `(N,)`. One common gravitational parameter is used per call. Output status must be checked. Array conversion, Python overhead and output allocation are not part of the native C++ benchmark. Use `solve_batch`, not a Python loop of single calls, to access the vector backend.
+`r1` and `r2` may be `(3,)` or `(N, 3)`; `tof` and `long_way` may be scalars or `(N,)`. Use one consistent unit system. Status codes are `0` success, `1` invalid input, `2` unspecified plane, and `3` nonconvergence. Failed rows contain NaNs.
 
-Status codes: `0` success; `1` invalid/unrepresentable input; `2` coincident/collinear geometry with unspecified plane; `3` convergence failure. Failure velocities are NaNs. `raise_on_failure=True` raises after computing the batch.
+Use `solve_batch`, not a Python loop, to reach the vector backend. Python conversion and allocation are not included in the native C++ timings.
 
-## C++ scalar
+## Comparison
+
+Median nanoseconds per complete Cartesian solve, including geometry, residual verification, both terminal velocities, and output writes:
+
+| Implementation | Mixed | Short elliptic | Broad time |
+| --- | ---: | ---: | ---: |
+| **Fastlambert Next AVX-512** | **64.4** | **41.3** | **66.0** |
+| ivLam2 native batch | 235.1 | 239.6 | 240.3 |
+| ivLam2 individual API | 235.8 | 237.4 | 241.5 |
+| PyKEP assembled kernel | 288.3 | 320.2 | 295.4 |
+| Fastlambert v1 scalar | 263.6 | 224.5 | 260.3 |
+| Fastlambert Next scalar | 286.9 | 199.3 | 281.2 |
+| Gooding, fixed-output FAT wrapper | 440.5 | 489.2 | 429.8 |
+
+The primary run used 131,072 inputs per workload and 15 randomized rounds. A second seed reproduced the advantage; across both seeds Fastlambert Next won all **90/90 paired rounds** against ivLam2 native batch, with zero reported failures across 786,432 benchmark inputs.
+
+The comparison uses the real ivLam2 v2.50 zero-revolution batch entry point, a pinned PyKEP/Izzo kernel, and pinned Gooding and Izzo implementations from the Fortran Astrodynamics Toolkit. PyKEP is an allocation-free assembled C++ kernel here, not its Python object constructor. FAT Izzo is included in the accuracy suite; the retained throughput run timed PyKEP's Izzo kernel instead. Competitors support features Fastlambert Next does not, including multiple revolutions and sensitivities.
+
+## Accuracy
+
+![High-precision accuracy and robustness comparison](https://raw.githubusercontent.com/lundeen06/fastlambert-next/main/assets/accuracy-comparison.svg)
+
+An independent 80-decimal-digit oracle checked 10,436 cases, including deliberately adversarial near-collinear geometry:
+
+| Implementation | Median error | p99 error | Maximum error | Failed/rejected |
+| --- | ---: | ---: | ---: | ---: |
+| **Fastlambert Next AVX-512** | 4.03e-16 | **2.35e-15** | **5.94e-15** | **0** |
+| Fastlambert Next scalar | 3.39e-16 | 2.03e-15 | 6.08e-15 | 0 |
+| ivLam2 v2.50 | **2.44e-16** | 8.09e-14 | 4.32e-2 | 155 |
+| Fastlambert v1 | 3.83e-16 | 7.54e-9 | 2.38e-2 | 0 |
+| Gooding, FAT | 3.63e-16 | 1.55e-4 | 2.10e6 | 0 |
+| Izzo, FAT | 5.52e-16 | 1.67e-5 | 1.69 | 679 |
+
+Error is the larger terminal-velocity norm error divided by the larger reference terminal speed. Failures are counted separately from percentiles. ivLam2 has the best median; Fastlambert Next's advantage is its much tighter error tail and zero failures in this adversarial suite. A separate 3,252-case heterogeneous SIMD test had zero failures and maximum error `1.64e-14`.
+
+## How it works
+
+1. Reduce the Cartesian problem to nondimensional geometry and time variables.
+2. Predict the scalar root with an offline-fitted, 147 KiB polynomial residual expert.
+3. Solve eight independent transfers together with AVX-512.
+4. Verify the analytical time-of-flight residual and send difficult lanes to a corrected scalar fallback.
+5. Reconstruct both velocity vectors with cancellation-resistant geometry.
+
+This is learned function approximation, but it is not an MLP: training discovers compact polynomial coefficients, and runtime inference is ordinary arithmetic. The solver also carries a general 152 KiB warm-start table outside the expert domain.
+
+## C++
+
+The portable scalar solver is header-only:
 
 ```cpp
 #include <fastlambert_v2/lambert.hpp>
-auto s = fastlambert_v2::solve(
-    {5000.0, 10000.0, 2100.0}, {-14600.0, 2500.0, 7000.0},
-    3600.0, 398600.4418, false);
-if (s.status != fastlambert_v2::Status::success) {
-    // Handle invalid/degenerate geometry or nonconvergence.
-}
+
+auto result = fastlambert_v2::solve(
+    {5000.0, 10000.0, 2100.0},
+    {-14600.0, 2500.0, 7000.0},
+    3600.0,
+    398600.4418,
+    false
+);
 ```
 
 ```bash
+make
 c++ -O3 -std=c++17 -Iinclude examples/minimal.cpp -o minimal
 ./minimal
 ```
 
-The portable scalar implementation is header-only and allocation-free. Cache `prepare(r1,r2,mu,long_way)` when only flight time changes. The headline batch speedups do **not** apply to this scalar API; on mixed/broad workloads its tighter checks cost time.
+The C batch ABI is declared in [`include/fastlambert_v2/c_api.h`](include/fastlambert_v2/c_api.h). Do not compile with `-ffast-math`; input guards, compensated arithmetic, and residual checks depend on IEEE behavior.
 
-## Native batch API
-
-`include/fastlambert_v2/c_api.h` declares `fl2_batch`. It takes nonoverlapping, caller-owned row-major `N×3` endpoint and output arrays, `N` flight times and integer directions, and one common `mu`. `status` must have N elements. Optional `residual` has N doubles. Optional `counts` has **three** `size_t` entries: vector successes, scalar calls (including the tail), failures. Returns the failure count. `fl2_backend()` describes the selected build-time backend.
-
-The older `fl_solve` and `fl_solve_batch` interfaces remain for reference compatibility. The latter is **scalar**, not the new accelerated path.
-
-## Tests and reproduction
-
-Core tests:
+## Reproduce
 
 ```bash
 make test
+python3 tools/plot_results.py
 ```
 
-Full comparison needs Linux, AVX-512, GNU Fortran, NumPy, SciPy and mpmath. Pinned reference source archives and licenses are bundled. These commands compile reference programs but do not install packages:
+The full competitor benchmark additionally requires x86-64 Linux, AVX-512, GNU Fortran, SciPy, and mpmath:
 
 ```bash
 make references
@@ -83,32 +137,32 @@ DATA=references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInter
 taskset -c 0 ./bench/compare "$DATA" results/my_benchmark.json 131072 15 202611011337
 python3 tests/precision.py --n 10000 --out results/my_precision.json
 python3 tests/precision_mixed.py
-python3 references/v1/tests/validate.py --lib build/libfastlambert2.so --json results/my_conic_validation.json
 ```
 
-Choose an allowed CPU instead of `0` when affinity differs. The two committed final benchmark seeds are `202611011337` and `202611011338`. Reference initialization and random input generation are outside timing; full input geometry and terminal velocity reconstruction are inside timing. The benchmark intentionally measures steady-state throughput.
+Raw timing rounds live in [`results/benchmark_final.json`](results/benchmark_final.json) and [`results/benchmark_repeat.json`](results/benchmark_repeat.json). The figures are generated from committed CSV/JSON by [`tools/plot_results.py`](tools/plot_results.py).
 
-To regenerate the selected 147,456-byte residual expert on x86-64 Linux with extended-precision `long double`:
+To build and validate the Python distribution:
 
 ```bash
-python3 tools/train_selected.py
+python -m build
+python -m twine check dist/*
 ```
 
-It runs a long-double bisection teacher, fits the local polynomials, exports the selected header and probes 103,000 held-out/boundary inputs. Regeneration reproduced the committed coefficient header byte for byte in this environment. The general warm-start table generator is `tools/generate_predictor_dyadic.py` (default degree 4); changing its grid or degree also requires updating the specialized SIMD indexing code. The selected coefficients are already supplied, so training is unnecessary for ordinary use.
+## Scope
 
-## Limits
+Fastlambert Next currently supports zero-revolution, unperturbed two-body transfers in binary64. It does not provide multi-revolution branches, perturbations, sensitivities, a GPU kernel, AVX2/NEON dispatch, an explicit plane for collinear inputs, interval-certified errors, or flight qualification. The portable scalar backend is included, but the headline speedup does not apply to it.
 
-This is an experimental numerical implementation, not flight-qualified software. No multi-revolution branches, perturbations, sensitivities, GPU kernel, AVX2/NEON kernel, explicit plane for collinear inputs, certified interval bound, or proven universal convergence is supplied. Most short-arc lanes avoid root correction after prediction, but **every accepted result still passes a computed analytical residual check**. That residual is a floating-point convergence diagnostic, not a formal bound on Cartesian error. Degenerate inputs and unrepresentable scales may be rejected. Nearly collinear *input uncertainty* remains an issue even when arithmetic accurately solves the given binary64 data.
+## References
 
-The fitted expert is a spectral polynomial approximation, not a neural network. No MLP training or neural inference benchmark was performed in this experiment. Stronger arbitrary-precision accuracy, all-hardware superiority and an unrestricted 'world's fastest' claim are not established.
+The formulation and comparison build on the major modern Lambert solvers:
 
-## Licensing and references
+- R. H. Gooding, [“A Procedure for the Solution of Lambert's Orbital Boundary-Value Problem”](https://doi.org/10.1007/BF00049511), *Celestial Mechanics and Dynamical Astronomy* 48, 145–165 (1990).
+- D. Izzo, [“Revisiting Lambert's Problem”](https://doi.org/10.1007/s10569-014-9587-y), *Celestial Mechanics and Dynamical Astronomy* 121, 1–15 (2015); [open manuscript](https://arxiv.org/abs/1403.2705).
+- R. P. Russell, [“On the Solution to Every Lambert Problem”](https://doi.org/10.1007/s10569-019-9927-z), *Celestial Mechanics and Dynamical Astronomy* 131, 50 (2019).
+- R. P. Russell, [“Complete Lambert Solver Including Second-Order Sensitivities”](https://doi.org/10.2514/1.G006089), *Journal of Guidance, Control, and Dynamics* 45(2), 196–212 (2022).
 
-Core sources under `include/` and `src/`, wrapper, training code and original tests: MIT, copyright 2026 Lundeen Cahilly. Third-party sources retain their licenses. The comparison executable links **GPL-3.0-or-later ivLam2**; treat that benchmark as GPL, not as part of the MIT runtime library. FAT source is BSD; the extracted PyKEP kernel is MPL-2.0. The core itself does not link any of those reference solvers.
+Compared software is pinned to [ivLam2 v2.50 on Zenodo](https://doi.org/10.5281/zenodo.18102116), [PyKEP commit `bb3ac32`](https://github.com/esa/pykep/tree/bb3ac329decb3a31b6cdc3ac308260b1005d9cbc), and [Fortran Astrodynamics Toolkit commit `3cf0a0a`](https://github.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/tree/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a). Exact source hashes and wrapper changes are recorded under [`references/`](references/). BibTeX is available in [`REFERENCES.bib`](REFERENCES.bib), and project citation metadata is in [`CITATION.cff`](CITATION.cff).
 
-Primary references and pinned-source provenance:
+## License
 
-- Russell ivLam2 v2.50: https://zenodo.org/records/18102116 ; official code page https://sites.utexas.edu/russell/publications/code/lambert/
-- Izzo, *Revisiting Lambert's problem*: https://arxiv.org/abs/1403.2705
-- PyKEP source pin, hashes and extraction: `references/v1/bench/fetch_references.py`, `references/v1/bench/REFERENCES.md`.
-- Fortran Astrodynamics Toolkit Gooding/Izzo pin and wrapper changes: `references/gooding/provenance.json`, `references/gooding/README.md`.
+The Fastlambert core and Python package are MIT licensed. Third-party benchmark sources retain their original licenses. In particular, the comparison executable links GPL-3.0-or-later ivLam2; it is not part of the MIT runtime package.

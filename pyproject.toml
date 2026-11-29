@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fastlambert-next"
+version = "0.2.0"
+description = "Fast zero-revolution Lambert solving with a NumPy batch interface"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+  { name = "Lundeen Cahilly" },
+]
+dependencies = [
+  "numpy>=1.24",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+
+[project.urls]
+Homepage = "https://github.com/lundeen06/fastlambert-next"
+Documentation = "https://github.com/lundeen06/fastlambert-next/blob/main/REPORT.md"
+Repository = "https://github.com/lundeen06/fastlambert-next"
+Issues = "https://github.com/lundeen06/fastlambert-next/issues"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+zip-safe = false
+
+[tool.setuptools.packages.find]
+where = ["python"]

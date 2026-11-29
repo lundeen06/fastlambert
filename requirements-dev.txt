@@ -1,3 +1,6 @@
+build
+matplotlib
+mpmath
 numpy
 scipy
-mpmath
+twine

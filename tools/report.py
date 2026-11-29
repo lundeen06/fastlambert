@@ -72,6 +72,7 @@ table(['Workload','Radii','Angle','Time','Long-way fraction'],[['Mixed','r1,r2 i
 add('All have random 3D orientations, mu=1, and zero completed revolutions. Timed results include status processing and output storage. Original v1 and Next additionally write residuals. Native ivLam2 batch additionally computes its API-required revolution output. Different checks and APIs are intentionally retained rather than claiming identical instruction workloads.\n')
 add('## 8. Reproduction and provenance\n')
 add('See README.md for build, reference compilation, benchmark and validation commands. `results/benchmark_final.json` and `benchmark_repeat.json` retain every round; `results/timing_trials.csv` and `timing_summary.csv` expose those values without parsing JSON. `MANIFEST.sha256` identifies shipped source and reports. Training output provenance and exploratory files are labeled separately in `results/EXPERIMENTS.md`.\n')
+add('Algorithm papers and compared software are cited in `REFERENCES.bib`. Exact pinned versions, source hashes, licenses, and wrapper changes are recorded in `references/v1/bench/reference_provenance.json` and `references/gooding/provenance.json`.\n')
 (R/'REPORT.md').write_text('\n'.join(lines))
 # Export simple machine-readable tables without creating a spreadsheet artifact.
 with (D/'timing_trials.csv').open('w',newline='') as f:

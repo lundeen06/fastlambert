@@ -140,3 +140,5 @@ All have random 3D orientations, mu=1, and zero completed revolutions. Timed res
 ## 8. Reproduction and provenance
 
 See README.md for build, reference compilation, benchmark and validation commands. `results/benchmark_final.json` and `benchmark_repeat.json` retain every round; `results/timing_trials.csv` and `timing_summary.csv` expose those values without parsing JSON. `MANIFEST.sha256` identifies shipped source and reports. Training output provenance and exploratory files are labeled separately in `results/EXPERIMENTS.md`.
+
+Algorithm papers and compared software are cited in `REFERENCES.bib`. Exact pinned versions, source hashes, licenses, and wrapper changes are recorded in `references/v1/bench/reference_provenance.json` and `references/gooding/provenance.json`.
