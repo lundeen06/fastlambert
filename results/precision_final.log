@@ -1,0 +1,235 @@
+precision cases 100 elapsed 0.2
+precision cases 200 elapsed 0.4
+precision cases 300 elapsed 0.61
+precision cases 400 elapsed 0.8
+precision cases 500 elapsed 1.01
+precision cases 600 elapsed 1.2
+precision cases 700 elapsed 1.4
+precision cases 800 elapsed 1.6
+precision cases 900 elapsed 1.81
+precision cases 1000 elapsed 2.01
+precision cases 1100 elapsed 2.22
+precision cases 1200 elapsed 2.43
+precision cases 1300 elapsed 2.64
+precision cases 1400 elapsed 2.88
+precision cases 1500 elapsed 3.09
+precision cases 1600 elapsed 3.31
+precision cases 1700 elapsed 3.53
+precision cases 1800 elapsed 3.74
+precision cases 1900 elapsed 3.94
+precision cases 2000 elapsed 4.15
+precision cases 2100 elapsed 4.34
+precision cases 2200 elapsed 4.54
+precision cases 2300 elapsed 4.74
+precision cases 2400 elapsed 4.93
+precision cases 2500 elapsed 5.15
+precision cases 2600 elapsed 5.38
+precision cases 2700 elapsed 5.6
+precision cases 2800 elapsed 5.86
+precision cases 2900 elapsed 6.1
+precision cases 3000 elapsed 6.33
+precision cases 3100 elapsed 6.54
+precision cases 3200 elapsed 6.75
+precision cases 3300 elapsed 6.94
+precision cases 3400 elapsed 7.13
+precision cases 3500 elapsed 7.33
+precision cases 3600 elapsed 7.52
+precision cases 3700 elapsed 7.72
+precision cases 3800 elapsed 7.92
+precision cases 3900 elapsed 8.11
+precision cases 4000 elapsed 8.3
+precision cases 4100 elapsed 8.49
+precision cases 4200 elapsed 8.72
+precision cases 4300 elapsed 8.95
+precision cases 4400 elapsed 9.17
+precision cases 4500 elapsed 9.37
+precision cases 4600 elapsed 9.58
+precision cases 4700 elapsed 9.79
+precision cases 4800 elapsed 9.99
+precision cases 4900 elapsed 10.2
+precision cases 5000 elapsed 10.41
+precision cases 5100 elapsed 10.61
+precision cases 5200 elapsed 10.81
+precision cases 5300 elapsed 11.01
+precision cases 5400 elapsed 11.21
+precision cases 5500 elapsed 11.41
+precision cases 5600 elapsed 11.62
+precision cases 5700 elapsed 11.82
+precision cases 5800 elapsed 12.02
+precision cases 5900 elapsed 12.23
+precision cases 6000 elapsed 12.42
+precision cases 6100 elapsed 12.63
+precision cases 6200 elapsed 12.85
+precision cases 6300 elapsed 13.05
+precision cases 6400 elapsed 13.24
+precision cases 6500 elapsed 13.43
+precision cases 6600 elapsed 13.62
+precision cases 6700 elapsed 13.81
+precision cases 6800 elapsed 14.0
+precision cases 6900 elapsed 14.19
+precision cases 7000 elapsed 14.38
+precision cases 7100 elapsed 14.57
+precision cases 7200 elapsed 14.77
+precision cases 7300 elapsed 15.01
+precision cases 7400 elapsed 15.22
+precision cases 7500 elapsed 15.44
+precision cases 7600 elapsed 15.64
+precision cases 7700 elapsed 15.86
+precision cases 7800 elapsed 16.07
+precision cases 7900 elapsed 16.28
+precision cases 8000 elapsed 16.49
+precision cases 8100 elapsed 16.7
+precision cases 8200 elapsed 16.89
+precision cases 8300 elapsed 17.09
+precision cases 8400 elapsed 17.29
+precision cases 8500 elapsed 17.48
+precision cases 8600 elapsed 17.69
+precision cases 8700 elapsed 17.88
+precision cases 8800 elapsed 18.07
+precision cases 8900 elapsed 18.26
+precision cases 9000 elapsed 18.45
+precision cases 9100 elapsed 18.65
+precision cases 9200 elapsed 18.84
+precision cases 9300 elapsed 19.05
+precision cases 9400 elapsed 19.25
+precision cases 9500 elapsed 19.45
+precision cases 9600 elapsed 19.65
+precision cases 9700 elapsed 19.84
+precision cases 9800 elapsed 20.03
+precision cases 9900 elapsed 20.22
+precision cases 10000 elapsed 20.42
+precision cases 10100 elapsed 20.61
+precision cases 10200 elapsed 20.81
+precision cases 10300 elapsed 21.0
+precision cases 10400 elapsed 21.19
+{
+  "dps": 80,
+  "normalization": "max(norm(v1_ref),norm(v2_ref))",
+  "cases": 10436,
+  "all": {
+    "v1_error": {
+      "max": 0.0238070568697905,
+      "p50": 3.8301921712455063e-16,
+      "p95": 1.883493136892239e-15,
+      "p99": 7.541246556725709e-09
+    },
+    "v2_error": {
+      "max": 6.082203885675635e-15,
+      "p50": 3.394534102286438e-16,
+      "p95": 1.1628132548012045e-15,
+      "p99": 2.0335733152029307e-15
+    },
+    "v2_batch_error": {
+      "max": 5.940559836263075e-15,
+      "p50": 4.0302926801085035e-16,
+      "p95": 1.5404755543655485e-15,
+      "p99": 2.3545222822432106e-15
+    },
+    "ivLam2_error": {
+      "max": 0.04324959170919408,
+      "p50": 2.440522868136482e-16,
+      "p95": 2.9247671704547847e-15,
+      "p99": 8.086501380507545e-14
+    },
+    "Gooding_error": {
+      "max": 2103475.084089204,
+      "p50": 3.6317670498432584e-16,
+      "p95": 1.124008915781162e-14,
+      "p99": 0.0001548183886594896
+    },
+    "Izzo_FAT_error": {
+      "max": 1.6898515068025675,
+      "p50": 5.516545137516836e-16,
+      "p95": 5.64988534284499e-08,
+      "p99": 1.667655820914179e-05
+    }
+  },
+  "ordinary": {
+    "v1_error": {
+      "max": 7.702191333865968e-10,
+      "p50": 3.7762553322507667e-16,
+      "p95": 1.4777953730410587e-15,
+      "p99": 5.736347516123054e-15
+    },
+    "v2_error": {
+      "max": 6.082203885675635e-15,
+      "p50": 3.4151457284140403e-16,
+      "p95": 1.1803634004127546e-15,
+      "p99": 2.0448874907954937e-15
+    },
+    "v2_batch_error": {
+      "max": 5.940559836263075e-15,
+      "p50": 4.05710593103904e-16,
+      "p95": 1.547956479775662e-15,
+      "p99": 2.3644407266889765e-15
+    },
+    "ivLam2_error": {
+      "max": 4.291405443516694e-09,
+      "p50": 2.429077729089866e-16,
+      "p95": 2.6358086387250552e-15,
+      "p99": 3.138885981478211e-14
+    },
+    "Gooding_error": {
+      "max": 2.2589947355185904e-06,
+      "p50": 3.5840804038821354e-16,
+      "p95": 4.6826313842877216e-15,
+      "p99": 1.8737037830545967e-13
+    },
+    "Izzo_FAT_error": {
+      "max": 4.984923341443613e-05,
+      "p50": 5.397517204492879e-16,
+      "p95": 8.66819168899779e-09,
+      "p99": 4.303663340334638e-06
+    }
+  },
+  "stress": {
+    "v1_error": {
+      "max": 0.0238070568697905,
+      "p50": 2.22300802996864e-08,
+      "p95": 0.006769218514572788,
+      "p99": 0.011223710415589273
+    },
+    "v2_error": {
+      "max": 8.997899063129418e-16,
+      "p50": 2.6291786903851353e-16,
+      "p95": 5.491704205200199e-16,
+      "p99": 7.948382264104598e-16
+    },
+    "v2_batch_error": {
+      "max": 2.5674841788012116e-15,
+      "p50": 2.6776455975841184e-16,
+      "p95": 7.178272942375409e-16,
+      "p99": 1.5558756991027572e-15
+    },
+    "ivLam2_error": {
+      "max": 0.04324959170919408,
+      "p50": 9.295231225401359e-09,
+      "p95": 0.018508766308928688,
+      "p99": 0.0361079508651115
+    },
+    "Gooding_error": {
+      "max": 2103475.084089204,
+      "p50": 0.4878878611265721,
+      "p95": 14881.495923932296,
+      "p99": 2098360.6108747753
+    },
+    "Izzo_FAT_error": {
+      "max": 1.6898515068025675,
+      "p50": 1.4373879317076329e-06,
+      "p95": 0.9999231395666561,
+      "p99": 1.1862671587629836
+    }
+  },
+  "failures": {
+    "v1_error": 0,
+    "v2_error": 0,
+    "v2_batch_error": 0,
+    "ivLam2_error": 155,
+    "Gooding_error": 0,
+    "Izzo_FAT_error": 679
+  },
+  "elapsed_seconds": 21.312047004699707
+}
+ successfully deallocated the memory from ivLam routines...
+ reading ivLam tree coefficient file: /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamTree_20210202_160219_i2d8.bin
+ successfully loaded ivLam ceofficient file...

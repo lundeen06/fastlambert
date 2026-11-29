@@ -1,0 +1,46 @@
+{
+  "ivLam2": {
+    "version": "2.50",
+    "release_date": "2025-12-30",
+    "source_url": "https://zenodo.org/records/18102116/files/ivLamV2p50_739981p74401.zip",
+    "license": "GPL-3.0-or-later",
+    "source_changes": "Only remove CR and EOF Ctrl-Z bytes for portable compilation; arithmetic and parameters unchanged.",
+    "compiler": "GNU Fortran 13.3.0",
+    "flags": [
+      "-O3",
+      "-march=native",
+      "-ffree-line-length-none"
+    ],
+    "openmp": false,
+    "fast_math": false,
+    "historical_build_note": "Exploratory runs used -fPIC; final executable comparisons remove -fPIC. Each result JSON records its own flags."
+  },
+  "pykep": {
+    "commit": "bb3ac329decb3a31b6cdc3ac308260b1005d9cbc",
+    "source_url": "https://raw.githubusercontent.com/esa/pykep/bb3ac329decb3a31b6cdc3ac308260b1005d9cbc/src/lambert_problem.cpp",
+    "license": "MPL-2.0",
+    "extraction": "Only exact root-solve, initial-guess, time-of-flight, and derivative code is benchmarked. This is NOT the full PyKEP constructor. Namespace/class and inline specifiers adapted by script; numerical expressions unchanged."
+  },
+  "files": {
+    "ivLamV2p50.zip": {
+      "sha256": "bf5e3498b5ca2255ad6b051143fd47d8d619122dcaa6285a9e99f8e4731c4fcd",
+      "bytes": 1960244
+    },
+    "pykep_lambert_problem.cpp": {
+      "sha256": "1c6df6a2a39f0ae84a50bfb8c9a74a81c940b47684665b8a9259b92851a63094",
+      "bytes": 15020
+    },
+    "ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamRuntimeV2p50_739981p74401.f90": {
+      "sha256": "5691afd129c68f257994451b43029f0b9c0d5018dfe9bad95b08bd6cfae2453b",
+      "bytes": 318009
+    },
+    "ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamRuntime_clean.f90": {
+      "sha256": "a767c0e3c96e86803942cb51ca390971223ac52a4ef9fa5424f54446cb4ab980",
+      "bytes": 312139
+    },
+    "ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamTree_20210202_160219_i2d8.bin": {
+      "sha256": "bb0de368360bd361d8bc5291e4e65648d3ee47379b9331c207981d0eb3f7eda6",
+      "bytes": 1037510
+    }
+  }
+}

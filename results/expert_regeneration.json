@@ -1,0 +1,14 @@
+{
+  "cases": 103000,
+  "seed": 202611011340,
+  "coefficient_bytes": 147456,
+  "degree": 5,
+  "grid": [
+    16,
+    32
+  ],
+  "max_relative_tof_residual": 6.1116476463007885e-15,
+  "p99": 1.9900530875971434e-15,
+  "fraction_below_2e15": 0.9901359223300971,
+  "fraction_below_8e15": 1.0
+}

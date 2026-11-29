@@ -1,0 +1,18 @@
+{
+  "date_utc": "2026-11-01T21:35:12Z",
+  "system": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "fortran": "GNU Fortran (Debian 14.2.0-19) 14.2.0",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "mpmath": "1.3.0"
+  },
+  "cpu_affinity_benchmarks": [
+    0
+  ],
+  "flags": "-O3 -march=native -std=c++17",
+  "fast_math": false,
+  "openmp": false
+}

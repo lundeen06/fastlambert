@@ -1,0 +1,27 @@
+{
+  "method": "analytic conic states/Kepler-Barker time; independent DOP853 propagation",
+  "seed": 20261101,
+  "cases": 2252,
+  "solver_successes": 2252,
+  "failures_count": 0,
+  "failures": [],
+  "velocity_error_units": "sqrt(mu / semilatus_rectum)",
+  "velocity_error_max": {
+    "value": 1.0319330339745144e-09,
+    "label": "grid/e=0.7/arc=6/rot=1",
+    "e": 0.7,
+    "span": 3.1415925535897933,
+    "relative_tof_residual": 4.959988219429419e-16,
+    "iterations": 1,
+    "fallback": false,
+    "x": -0.09739103130896354
+  },
+  "velocity_error_percentiles": {
+    "p50": 8.372874103741618e-16,
+    "p95": 1.608311300086531e-14,
+    "p99": 1.6323215669993076e-11
+  },
+  "propagations": 120,
+  "propagation_max_relative_position_error": 1.281037378269779e-10,
+  "elapsed_seconds": 1.0025061249998544
+}

@@ -1,0 +1,82 @@
+{
+  "repository": "jacobwilliams/Fortran-Astrodynamics-Toolkit",
+  "commit": "3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a",
+  "files": [
+    {
+      "path": "lambert_module.f90",
+      "url": "https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a/src/lambert_module.f90",
+      "sha256": "616e8af6211a9eaf90028d820048de63502d6a47d712396c7a428352d60587ee",
+      "bytes": 82701
+    },
+    {
+      "path": "kind_module.F90",
+      "url": "https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a/src/kind_module.F90",
+      "sha256": "21eea052da05a570ee2c7db3cfb4860d2fd9aaca7204a4548e51977ab52c57a1",
+      "bytes": 806
+    },
+    {
+      "path": "numbers_module.f90",
+      "url": "https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a/src/numbers_module.f90",
+      "sha256": "343e012aa1ee5a08e44277c497ec6366b179820a1969b40d0972c0cd5a44e993",
+      "bytes": 2637
+    },
+    {
+      "path": "vector_module.f90",
+      "url": "https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a/src/vector_module.f90",
+      "sha256": "ca09d2b486ac87d4ad562dceb5c3609bc397cc31e9dada051db9c129479aa73e",
+      "bytes": 20397
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/jacobwilliams/Fortran-Astrodynamics-Toolkit/3cf0a0a8ba2abf8bc4995c6da5b6abae07b45a0a/LICENSE",
+      "sha256": "e8930764c915f6813c84e982b92be82130d8530a742b8fa0a9aade4ad1c08419",
+      "bytes": 1548
+    }
+  ],
+  "license": "BSD-3-Clause",
+  "compiler": "GNU Fortran13.3.0",
+  "flags": [
+    "-O3",
+    "-march=native",
+    "-ffree-line-length-none"
+  ],
+  "fast_math": false,
+  "PIC": false,
+  "source_changes": {
+    "lambert_module_runtime.f90": "Removed only embedded lambert_test subroutine and its public declaration, eliminating unrelated test-module dependencies; all solver routines unchanged.",
+    "gooding_fixed.f90": "Extracted solve_lambert_gooding and contained vlamb/tlamb/xlamb/d8rt. Renamed outer routine, replaced multi_revs argument with integer parameter0, fixed output arrays to (3,1), removed two output allocations. Numerical expressions and inner iteration/stopping routines unchanged."
+  },
+  "adapter": "C ABI wrappers set mu=1, multi_revs=0 and return0 only when exactly one solution is returned. long_way flag preserves FAT geometric arc semantics.",
+  "generated_files": {
+    "lambert_module_runtime.f90": {
+      "sha256": "e0e7bbe75e867b6b796424a1b3ba4ac37f5b47bcd48b5099acc5e9619bd94ed6",
+      "bytes": 75152
+    },
+    "gooding_fixed.f90": {
+      "sha256": "5a51a8441167cf24c358bbe5e5f546fd4bef4328ee43fd55bf738d3cf3a8a489",
+      "bytes": 17097
+    },
+    "c_adapter.f90": {
+      "sha256": "4531bbf0c5877ae63f4b59b25ac93d3115b0e052976ee0813766f8d58c977762",
+      "bytes": 1798
+    },
+    "fat_reference.hpp": {
+      "sha256": "48a82b81be6cb8ddf0a1a872efff7b03b1de652989b275cef64cd897bef9a384",
+      "bytes": 835
+    },
+    "fat_reference.o": {
+      "sha256": "884a4aaafc83bf3fd761dcd6ea58adcc35ba4a2007301e00933ed2a36c12f8bf",
+      "bytes": 90928
+    },
+    "build.py": {
+      "sha256": "71e97e0d92be2b37a611228e2f3cf04531528e0b19cd11038e254a1079bb1fd9",
+      "bytes": 2660
+    }
+  },
+  "smoke": {
+    "cases": 6,
+    "failures": 0,
+    "description": "Each of3 solvers on circular quarter-orbit short-way and three-quarter long-way with mu=1, r1=[1,0,0], r2=[0,1,0]",
+    "max_component_error": 2.86e-16
+  }
+}

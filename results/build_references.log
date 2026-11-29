@@ -1,0 +1,16 @@
+/opt/pyvenv/bin/python3 /mnt/data/fastlambert_next/references/v1/bench/fetch_references.py --fortran gfortran
+Compiling unmodified ivLam2 numerical code: gfortran -O3 -march=native -ffree-line-length-none -c ivLamRuntime_clean.f90 -o ivLamRuntime.o
+Wrote bench/pykep_kernel.hpp from verified upstream SHA-256.
+Reference object: /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamRuntime.o
+Coefficient file: /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamTree_20210202_160219_i2d8.bin
+Licenses: ivLam2 GPL-3.0-or-later; extracted PyKEP source MPL-2.0.
+/opt/pyvenv/bin/python3 /mnt/data/fastlambert_next/references/gooding/build.py --fortran gfortran
+/mnt/data/fastlambert_next/references/gooding/fat_reference.o
+make build/libfastlambert.so
+mkdir -p build
+g++ -Iinclude -O3 -march=native -std=c++17 -Wall -Wextra -Wpedantic -fPIC -shared src/c_api.cpp -o build/libfastlambert.so
+c++ -O3 -march=native -std=c++17 -DENABLE_GOODING -DENABLE_FAT_IZZO -I/mnt/data/fastlambert_next/include -I/mnt/data/fastlambert_next/references/v1/include /mnt/data/fastlambert_next/bench/compare.cpp /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamRuntime.o /mnt/data/fastlambert_next/references/gooding/fat_reference.o -lgfortran -lquadmath -lmvec -lm -o /mnt/data/fastlambert_next/bench/compare
+gfortran -O3 -march=native -fPIC -ffree-line-length-none -c /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamRuntime_clean.f90 -o iv.o
+gfortran -O3 -march=native -fPIC -ffree-line-length-none -c /mnt/data/fastlambert_next/references/gooding/kind_module.F90 /mnt/data/fastlambert_next/references/gooding/numbers_module.f90 /mnt/data/fastlambert_next/references/gooding/vector_module.f90 /mnt/data/fastlambert_next/references/gooding/lambert_module_runtime.f90 /mnt/data/fastlambert_next/references/gooding/gooding_fixed.f90 /mnt/data/fastlambert_next/references/gooding/c_adapter.f90
+c++ -O3 -march=native -std=c++17 -shared -fPIC -include cmath /mnt/data/fastlambert_next/bench/ref_api.cpp /mnt/data/fastlambert_next/bench/reference_pic/iv.o /mnt/data/fastlambert_next/bench/reference_pic/kind_module.o /mnt/data/fastlambert_next/bench/reference_pic/numbers_module.o /mnt/data/fastlambert_next/bench/reference_pic/vector_module.o /mnt/data/fastlambert_next/bench/reference_pic/lambert_module_runtime.o /mnt/data/fastlambert_next/bench/reference_pic/gooding_fixed.o /mnt/data/fastlambert_next/bench/reference_pic/c_adapter.o -lgfortran -lquadmath -o /mnt/data/fastlambert_next/bench/references.so
+Reference data: /mnt/data/fastlambert_next/references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamTree_20210202_160219_i2d8.bin
