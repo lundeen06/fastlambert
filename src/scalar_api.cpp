@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-#include "fastlambert_v2/lambert.hpp"
-#include "fastlambert_v2/c_api.h"
+#include "fastlambert/lambert.hpp"
+#include "fastlambert/c_api.h"
 
 extern "C" int fl_solve(const double*a,const double*b,double dt,double mu,int lw,
                         double*v1,double*v2,double*d) {
-    using namespace fastlambert_v2;
+    using namespace fastlambert;
     Result r;
     if(a&&b&&v1&&v2&&(lw==0||lw==1))
         r=solve({a[0],a[1],a[2]},{b[0],b[1],b[2]},dt,mu,lw!=0);
@@ -19,7 +19,7 @@ static size_t batch_impl(size_t n,const double*a,const double*b,const double*dt,
     size_t failures=0;
     for(size_t i=0;i<n;++i) {
         const size_t k=3*i;
-        const auto r=fastlambert_v2::solve({a[k],a[k+1],a[k+2]},
+        const auto r=fastlambert::solve({a[k],a[k+1],a[k+2]},
             {b[k],b[k+1],b[k+2]},dt[i],mu,LongWay);
         const int s=static_cast<int>(r.status);
         v1[k]=r.v1.x;v1[k+1]=r.v1.y;v1[k+2]=r.v1.z;
@@ -35,7 +35,7 @@ extern "C" size_t fl_solve_batch(size_t n,const double*a,const double*b,const do
     if(lw!=0&&lw!=1) {
         for(size_t i=0;i<n;++i) {
             status[i]=1;
-            for(int k=0;k<3;++k)v1[3*i+k]=v2[3*i+k]=fastlambert_v2::nan;
+            for(int k=0;k<3;++k)v1[3*i+k]=v2[3*i+k]=fastlambert::nan;
         }
         return n;
     }

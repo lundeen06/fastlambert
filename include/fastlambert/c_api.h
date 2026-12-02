@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
-#ifndef FASTLAMBERT2_C_API_H
-#define FASTLAMBERT2_C_API_H
+#ifndef FASTLAMBERT_C_API_H
+#define FASTLAMBERT_C_API_H
 #include <stddef.h>
 #ifdef __cplusplus
 extern "C" {
@@ -23,10 +23,10 @@ size_t fl_solve_batch(size_t n,const double*r1,const double*r2,const double*tof,
  * failures. Scalar calls include tail elements. n==0 permits null buffers.
  * Returns failures. Common mu; residual threshold is not a rigorous error bound.
  * Backend is fixed at build time; native builds must run on compatible CPUs. */
-size_t fl2_batch(size_t n,const double*r1,const double*r2,const double*tof,
+size_t fl_batch(size_t n,const double*r1,const double*r2,const double*tof,
                  double mu,const int*long_way,double*v1,double*v2,int*status,
                  double*residual,size_t*counts);
-const char* fl2_backend(void);
+const char* fl_backend(void);
 const char* fl_version(void);
 #ifdef __cplusplus
 }

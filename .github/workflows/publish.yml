@@ -62,12 +62,12 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'lundeen06/fastlambert-next'
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'lundeen06/fastlambert'
     needs: [sdist, wheels]
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/project/fastlambert-next/
+      url: https://pypi.org/project/fastlambert/
     permissions:
       id-token: write
     steps:

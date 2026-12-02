@@ -9,15 +9,15 @@
 #include <limits>
 #include "expert.hpp"
 
-#ifndef FASTLAMBERT2_PREDICTOR_HEADER
-#define FASTLAMBERT2_PREDICTOR_HEADER "predictor.hpp"
+#ifndef FASTLAMBERT_PREDICTOR_HEADER
+#define FASTLAMBERT_PREDICTOR_HEADER "predictor.hpp"
 #endif
-#if !defined(FASTLAMBERT2_DISABLE_PREDICTOR) && __has_include(FASTLAMBERT2_PREDICTOR_HEADER)
-#include FASTLAMBERT2_PREDICTOR_HEADER
-#define FASTLAMBERT2_HAS_PREDICTOR 1
+#if !defined(FASTLAMBERT_DISABLE_PREDICTOR) && __has_include(FASTLAMBERT_PREDICTOR_HEADER)
+#include FASTLAMBERT_PREDICTOR_HEADER
+#define FASTLAMBERT_HAS_PREDICTOR 1
 #endif
 
-namespace fastlambert_v2 {
+namespace fastlambert {
 
 struct Vec3 { double x, y, z; };
 inline Vec3 operator+(Vec3 a, Vec3 b) { return {a.x+b.x,a.y+b.y,a.z+b.z}; }
@@ -203,7 +203,7 @@ inline Root invert(double l,double q,double T) {
     double w=0;
     if (expert_predict(l,q,T,w)) { r.predictor=true; }
     else
-#ifdef FASTLAMBERT2_HAS_PREDICTOR
+#ifdef FASTLAMBERT_HAS_PREDICTOR
     if(predict_w(l,T,w)) { r.predictor=true; }
     else
 #endif
@@ -293,4 +293,4 @@ inline Result solve(const Geometry& g,double tof) {
 inline Result solve(Vec3 r1,Vec3 r2,double tof,double mu,bool long_way=false) {
     return solve(prepare(r1,r2,mu,long_way),tof);
 }
-} // namespace fastlambert_v2
+} // namespace fastlambert

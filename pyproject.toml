@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fastlambert-next"
+name = "fastlambert"
 version = "0.2.0"
 description = "Fast zero-revolution Lambert solving with a NumPy batch interface"
 readme = "README.md"
@@ -26,10 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/lundeen06/fastlambert-next"
-Documentation = "https://github.com/lundeen06/fastlambert-next/blob/main/REPORT.md"
-Repository = "https://github.com/lundeen06/fastlambert-next"
-Issues = "https://github.com/lundeen06/fastlambert-next/issues"
+Homepage = "https://github.com/lundeen06/fastlambert"
+Documentation = "https://github.com/lundeen06/fastlambert/blob/main/REPORT.md"
+Repository = "https://github.com/lundeen06/fastlambert"
+Issues = "https://github.com/lundeen06/fastlambert/issues"
 
 [tool.setuptools]
 package-dir = {"" = "python"}

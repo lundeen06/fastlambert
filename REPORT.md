@@ -1,4 +1,4 @@
-# Fastlambert Next: measured results and limitations
+# Fastlambert: measured results and limitations
 
 Experimental v0.2, November 1, 2026. Final production source was frozen before the two fresh-data throughput runs. No fast-math, GPU or multithreading was used. All timings below are **full Cartesian solve throughput**, not isolated-call latency. The fastest backend is eight-wide binary64 AVX-512 on one CPU thread.
 

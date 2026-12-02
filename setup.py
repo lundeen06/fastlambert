@@ -7,9 +7,9 @@ import platform
 from setuptools import Extension, setup
 
 
-native = os.environ.get("FASTLAMBERT2_NATIVE") == "1"
+native = os.environ.get("FASTLAMBERT_NATIVE") == "1"
 if native and platform.system() != "Linux":
-    raise RuntimeError("FASTLAMBERT2_NATIVE=1 currently requires x86-64 Linux")
+    raise RuntimeError("FASTLAMBERT_NATIVE=1 currently requires x86-64 Linux")
 
 sources = [
     "src/scalar_api.cpp",
@@ -24,7 +24,7 @@ if native:
 setup(
     ext_modules=[
         Extension(
-            "fastlambert2._native",
+            "fastlambert._native",
             sources=sources,
             include_dirs=["include"],
             language="c++",

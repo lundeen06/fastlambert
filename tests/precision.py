@@ -65,18 +65,18 @@ class RefSolver:
   return status,v1,v2
 class BatchSolver:
  def __init__(self):
-  self.lib=ct.CDLL(str(ROOT/'build/libfastlambert2.so'));p=ct.POINTER(ct.c_double);ip=ct.POINTER(ct.c_int)
-  self.lib.fl2_batch.argtypes=[ct.c_size_t,p,p,p,ct.c_double,ip,p,p,ip,p,ct.POINTER(ct.c_size_t)]
+  self.lib=ct.CDLL(str(ROOT/'build/libfastlambert.so'));p=ct.POINTER(ct.c_double);ip=ct.POINTER(ct.c_int)
+  self.lib.fl_batch.argtypes=[ct.c_size_t,p,p,p,ct.c_double,ip,p,p,ip,p,ct.POINTER(ct.c_size_t)]
  def solve(self,c):
   a=np.tile(c['r1'],(8,1));b=np.tile(c['r2'],(8,1));dt=np.full(8,c['dt']);lw=np.full(8,int(c['long_way']),dtype=np.int32)
   v1=np.empty_like(a);v2=np.empty_like(b);status=np.empty(8,dtype=np.int32);r=np.empty(8);counts=np.empty(3,dtype=np.uint64)
   p=ct.POINTER(ct.c_double);ip=ct.POINTER(ct.c_int)
-  self.lib.fl2_batch(8,a.ctypes.data_as(p),b.ctypes.data_as(p),dt.ctypes.data_as(p),c['mu'],lw.ctypes.data_as(ip),v1.ctypes.data_as(p),v2.ctypes.data_as(p),status.ctypes.data_as(ip),r.ctypes.data_as(p),counts.ctypes.data_as(ct.POINTER(ct.c_size_t)))
+  self.lib.fl_batch(8,a.ctypes.data_as(p),b.ctypes.data_as(p),dt.ctypes.data_as(p),c['mu'],lw.ctypes.data_as(ip),v1.ctypes.data_as(p),v2.ctypes.data_as(p),status.ctypes.data_as(ip),r.ctypes.data_as(p),counts.ctypes.data_as(ct.POINTER(ct.c_size_t)))
   return int(status[0]),v1[0],v2[0]
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--n',type=int,default=500);ap.add_argument('--out',default='precision.json');args=ap.parse_args()
- v1=Solver(ROOT/'references/v1/build/libfastlambert.so');v2=Solver(ROOT/'build/libfastlambert2.so')
+ v1=Solver(ROOT/'references/v1/build/libfastlambert.so');v2=Solver(ROOT/'build/libfastlambert.so')
  cases=make_cases(args.n,20261102)
  ref=ct.CDLL(str(ROOT/'bench/references.so'));ref.ref_init.argtypes=[ct.c_char_p]
  data=str(ROOT/'references/v1/bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface/ivLamTree_20210202_160219_i2d8.bin').encode()

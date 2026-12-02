@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later (benchmark links GPL ivLam2)
 #include "common.hpp"
-#include "fastlambert_v2/batch.hpp"
+#include "fastlambert/batch.hpp"
 std::vector<Case> make_holdout_cases(int scenario,std::size_t n,unsigned long long holdout_seed) {
     std::mt19937_64 rng(holdout_seed+scenario);
     std::vector<Case> out;out.reserve(n);
@@ -45,12 +45,12 @@ struct IO {
 __attribute__((noinline)) void run(int m,IO&x){
  auto n=x.t.size();
  if(m==6){ivlam_reference::batch(int(n),x.a.data(),x.b.data(),x.t.data(),x.direction.data(),x.v1.data(),x.v2.data(),x.status.data(),x.halfrev.data());for(auto&c:x.status)c=c<0;return;}
- if(m==2){fastlambert_v2::simd::solve_batch(n,x.a.data(),x.b.data(),x.t.data(),1.,x.lw.data(),x.v1.data(),x.v2.data(),x.status.data(),x.err.data());return;}
+ if(m==2){fastlambert::simd::solve_batch(n,x.a.data(),x.b.data(),x.t.data(),1.,x.lw.data(),x.v1.data(),x.v2.data(),x.status.data(),x.err.data());return;}
  for(size_t i=0;i<n;i++){
   const double*a=x.a.data()+3*i,*b=x.b.data()+3*i;double*out1=x.v1.data()+3*i,*out2=x.v2.data()+3*i;
-  if(m==0){auto r=fastlambert::solve({a[0],a[1],a[2]},{b[0],b[1],b[2]},x.t[i],1.,x.lw[i]);
+  if(m==0){auto r=fastlambert_v1::solve({a[0],a[1],a[2]},{b[0],b[1],b[2]},x.t[i],1.,x.lw[i]);
    out1[0]=r.v1.x;out1[1]=r.v1.y;out1[2]=r.v1.z;out2[0]=r.v2.x;out2[1]=r.v2.y;out2[2]=r.v2.z;x.status[i]=int(r.status);x.err[i]=r.relative_tof_error;}
-  if(m==1){auto r=fastlambert_v2::solve({a[0],a[1],a[2]},{b[0],b[1],b[2]},x.t[i],1.,x.lw[i]);
+  if(m==1){auto r=fastlambert::solve({a[0],a[1],a[2]},{b[0],b[1],b[2]},x.t[i],1.,x.lw[i]);
    out1[0]=r.v1.x;out1[1]=r.v1.y;out1[2]=r.v1.z;out2[0]=r.v2.x;out2[1]=r.v2.y;out2[2]=r.v2.z;x.status[i]=int(r.status);x.err[i]=r.relative_tof_error;}
   if(m==3){int code=ivlam_reference::solve(a,b,x.t[i],x.lw[i]?-1:1,out1,out2);x.status[i]=code<0;}
   if(m==4){x.status[i]=fat_reference::gooding_fixed(a,b,x.t[i],x.lw[i],out1,out2)!=0;}
@@ -74,7 +74,7 @@ int main(int argc,char**argv){
     errs[m].push_back(std::sqrt(std::max(a2,b2)/std::max(na,nb)));if(m<3)residuals[m].push_back(x.err[i]);
    }
   }
-  auto counters=fastlambert_v2::simd::solve_batch(n,x.a.data(),x.b.data(),x.t.data(),1.,x.lw.data(),x.v1.data(),x.v2.data(),x.status.data(),x.err.data());
+  auto counters=fastlambert::simd::solve_batch(n,x.a.data(),x.b.data(),x.t.data(),1.,x.lw.data(),x.v1.data(),x.v2.data(),x.status.data(),x.err.data());
   for(int warm=0;warm<2;warm++)for(int m=0;m<7;m++)run(m,x);
   std::vector<int>order{0,1,2,3,4,5,6};std::mt19937_64 rng(82829+scenario);
   for(int j=0;j<rounds;j++){

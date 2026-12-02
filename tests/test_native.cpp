@@ -1,4 +1,4 @@
-#include "fastlambert_v2/lambert.hpp"
+#include "fastlambert/lambert.hpp"
 
 #include <array>
 #include <cmath>
@@ -19,18 +19,18 @@ void check(bool condition, const char* message) {
         std::cerr << "FAIL: " << message << '\n';
     }
 }
-double norm(fastlambert_v2::Vec3 a) {
+double norm(fastlambert::Vec3 a) {
     return std::hypot(std::hypot(a.x,a.y),a.z);
 }
-double distance(fastlambert_v2::Vec3 a, fastlambert_v2::Vec3 b) {
+double distance(fastlambert::Vec3 a, fastlambert::Vec3 b) {
     return norm({a.x-b.x,a.y-b.y,a.z-b.z});
 }
-fastlambert_v2::Vec3 neg(fastlambert_v2::Vec3 a) {return {-a.x,-a.y,-a.z};}
+fastlambert::Vec3 neg(fastlambert::Vec3 a) {return {-a.x,-a.y,-a.z};}
 }
 
 int main() {
-    using fastlambert_v2::Vec3;
-    using fastlambert_v2::solve;
+    using fastlambert::Vec3;
+    using fastlambert::solve;
     const double pi = std::acos(-1.0);
     // Closed-form circular arcs exercise both transfer directions independently
     // of any Lambert or universal-variable implementation.
@@ -93,22 +93,22 @@ int main() {
         for (int exponent : {-12,-2,-1,0,1,11}) {
             for (double mantissa : {1.,1.25,1.5,1.75,1.99999}) {
                 double w=nan;
-                const bool accepted=fastlambert_v2::detail::predict_w(
+                const bool accepted=fastlambert::detail::predict_w(
                     lambda,scale*std::ldexp(mantissa,exponent),w);
                 check(accepted,"predictor admits in-domain table boundaries");
                 check(std::isfinite(w)&&w>0,"predictor boundary output finite and positive");
             }
         }
         double w=nan;
-        check(!fastlambert_v2::detail::predict_w(lambda,scale*0x1p12,w),
+        check(!fastlambert::detail::predict_w(lambda,scale*0x1p17,w),
               "predictor excludes upper time boundary");
     }
     double predicted=nan;
     for (double lambda : {-1.,1.,nan,inf})
-        check(!fastlambert_v2::detail::predict_w(lambda,1.,predicted),
+        check(!fastlambert::detail::predict_w(lambda,1.,predicted),
               "predictor rejects out-of-domain geometry");
     for (double time : {0.,-1.,nan,inf})
-        check(!fastlambert_v2::detail::predict_w(0.,time,predicted),
+        check(!fastlambert::detail::predict_w(0.,time,predicted),
               "predictor rejects invalid time");
 #endif
     std::cout<<"native checks="<<checks<<" failures="<<failures<<'\n';

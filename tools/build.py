@@ -10,7 +10,7 @@ def main():
     avx=(not args.portable and system=='Linux' and ctypes.util.find_library('mvec') is not None and all(x in macros for x in ('__AVX512F__','__AVX512DQ__','__AVX512VL__')))
     build=ROOT/'build';build.mkdir(exist_ok=True)
     suffix='dylib' if system=='Darwin' else 'so'
-    cmd=[args.cxx,'-O3',*native,'-std=c++17','-fPIC','-dynamiclib' if system=='Darwin' else '-shared','-I'+str(ROOT/'include'),str(ROOT/'src/scalar_api.cpp'),str(ROOT/'src'/('batch_api.cpp' if avx else 'portable_batch_api.cpp')),'-o',str(build/f'libfastlambert2.{suffix}')]
+    cmd=[args.cxx,'-O3',*native,'-std=c++17','-fPIC','-dynamiclib' if system=='Darwin' else '-shared','-I'+str(ROOT/'include'),str(ROOT/'src/scalar_api.cpp'),str(ROOT/'src'/('batch_api.cpp' if avx else 'portable_batch_api.cpp')),'-o',str(build/f'libfastlambert.{suffix}')]
     if avx:cmd+=['-lmvec','-lm']
     print(' '.join(cmd),flush=True); subprocess.run(cmd,check=True)
     (build/'backend.txt').write_text('AVX-512 / glibc libmvec\n' if avx else 'portable scalar\n')

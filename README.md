@@ -1,12 +1,12 @@
-# fastlambert-next
+# fastlambert
 
 A fast, zero-revolution Lambert solver for large CPU batches. Cartesian endpoints and flight time go in; both terminal velocity vectors come out.
 
 On one AMD EPYC 9V74 thread, the AVX-512 backend sustained **15.1–24.2 million full solves/second**: **3.6–5.8× faster than ivLam2's native batch API** and **6.5–11.8× faster than Gooding** in the measured workloads. Every accepted result still passes an analytical time-of-flight residual check.
 
-**Fastlambert Next was the fastest implementation in this benchmark on all three workloads.**
+**Fastlambert was the fastest implementation in this benchmark on all three workloads.**
 
-![Single-thread throughput comparison](https://raw.githubusercontent.com/lundeen06/fastlambert-next/main/assets/throughput-comparison.svg)
+![Single-thread throughput comparison](https://raw.githubusercontent.com/lundeen06/fastlambert/main/assets/throughput-comparison.svg)
 
 These are steady-state batch-throughput results on one machine, not isolated-call latency or an all-hardware world record. The winning path requires x86-64 Linux, AVX-512, and glibc libmvec. See the [full report](REPORT.md) for the exact distributions, raw trials, compiler flags, limitations, and independent-seed repeat.
 
@@ -15,7 +15,7 @@ These are steady-state batch-throughput results on one machine, not isolated-cal
 Install the portable Python package directly from GitHub:
 
 ```bash
-pip install "fastlambert-next @ git+https://github.com/lundeen06/fastlambert-next.git"
+pip install "fastlambert @ git+https://github.com/lundeen06/fastlambert.git"
 ```
 
 Or, from a clone:
@@ -27,7 +27,7 @@ pip install .
 The default pip build is portable. On a compatible x86-64 Linux machine, opt into the measured AVX-512 backend:
 
 ```bash
-FASTLAMBERT2_NATIVE=1 pip install .
+FASTLAMBERT_NATIVE=1 pip install .
 ```
 
 Native builds use `-march=native` and must remain on a compatible CPU. The package requires Python 3.9+, NumPy, and a C++17 compiler. Windows is not tested.
@@ -36,7 +36,7 @@ Native builds use `-march=native` and must remain on a compatible CPU. The packa
 
 ```python
 import numpy as np
-from fastlambert2 import solve_batch
+from fastlambert import solve_batch
 
 solution = solve_batch(
     r1=[5000.0, 10000.0, 2100.0],
@@ -59,34 +59,34 @@ Median nanoseconds per complete Cartesian solve, including geometry, residual ve
 
 | Implementation | Mixed | Short elliptic | Broad time |
 | --- | ---: | ---: | ---: |
-| **Fastlambert Next AVX-512** | **64.4** | **41.3** | **66.0** |
+| **Fastlambert AVX-512** | **64.4** | **41.3** | **66.0** |
 | ivLam2 native batch | 235.1 | 239.6 | 240.3 |
 | ivLam2 individual API | 235.8 | 237.4 | 241.5 |
 | PyKEP assembled kernel | 288.3 | 320.2 | 295.4 |
 | Fastlambert v1 scalar | 263.6 | 224.5 | 260.3 |
-| Fastlambert Next scalar | 286.9 | 199.3 | 281.2 |
+| Fastlambert scalar | 286.9 | 199.3 | 281.2 |
 | Gooding, fixed-output FAT wrapper | 440.5 | 489.2 | 429.8 |
 
-The primary run used 131,072 inputs per workload and 15 randomized rounds. A second seed reproduced the advantage; across both seeds Fastlambert Next won all **90/90 paired rounds** against ivLam2 native batch, with zero reported failures across 786,432 benchmark inputs.
+The primary run used 131,072 inputs per workload and 15 randomized rounds. A second seed reproduced the advantage; across both seeds Fastlambert won all **90/90 paired rounds** against ivLam2 native batch, with zero reported failures across 786,432 benchmark inputs.
 
-The comparison uses the real ivLam2 v2.50 zero-revolution batch entry point, a pinned PyKEP/Izzo kernel, and pinned Gooding and Izzo implementations from the Fortran Astrodynamics Toolkit. PyKEP is an allocation-free assembled C++ kernel here, not its Python object constructor. FAT Izzo is included in the accuracy suite; the retained throughput run timed PyKEP's Izzo kernel instead. Competitors support features Fastlambert Next does not, including multiple revolutions and sensitivities.
+The comparison uses the real ivLam2 v2.50 zero-revolution batch entry point, a pinned PyKEP/Izzo kernel, and pinned Gooding and Izzo implementations from the Fortran Astrodynamics Toolkit. PyKEP is an allocation-free assembled C++ kernel here, not its Python object constructor. FAT Izzo is included in the accuracy suite; the retained throughput run timed PyKEP's Izzo kernel instead. Competitors support features Fastlambert does not, including multiple revolutions and sensitivities.
 
 ## Accuracy
 
-![High-precision accuracy and robustness comparison](https://raw.githubusercontent.com/lundeen06/fastlambert-next/main/assets/accuracy-comparison.svg)
+![High-precision accuracy and robustness comparison](https://raw.githubusercontent.com/lundeen06/fastlambert/main/assets/accuracy-comparison.svg)
 
 An independent 80-decimal-digit oracle checked 10,436 cases, including deliberately adversarial near-collinear geometry:
 
 | Implementation | Median error | p99 error | Maximum error | Failed/rejected |
 | --- | ---: | ---: | ---: | ---: |
-| **Fastlambert Next AVX-512** | 4.03e-16 | **2.35e-15** | **5.94e-15** | **0** |
-| Fastlambert Next scalar | 3.39e-16 | 2.03e-15 | 6.08e-15 | 0 |
+| **Fastlambert AVX-512** | 4.03e-16 | **2.35e-15** | **5.94e-15** | **0** |
+| Fastlambert scalar | 3.39e-16 | 2.03e-15 | 6.08e-15 | 0 |
 | ivLam2 v2.50 | **2.44e-16** | 8.09e-14 | 4.32e-2 | 155 |
 | Fastlambert v1 | 3.83e-16 | 7.54e-9 | 2.38e-2 | 0 |
 | Gooding, FAT | 3.63e-16 | 1.55e-4 | 2.10e6 | 0 |
 | Izzo, FAT | 5.52e-16 | 1.67e-5 | 1.69 | 679 |
 
-Error is the larger terminal-velocity norm error divided by the larger reference terminal speed. Failures are counted separately from percentiles. ivLam2 has the best median; Fastlambert Next's advantage is its much tighter error tail and zero failures in this adversarial suite. A separate 3,252-case heterogeneous SIMD test had zero failures and maximum error `1.64e-14`.
+Error is the larger terminal-velocity norm error divided by the larger reference terminal speed. Failures are counted separately from percentiles. ivLam2 has the best median; Fastlambert's advantage is its much tighter error tail and zero failures in this adversarial suite. A separate 3,252-case heterogeneous SIMD test had zero failures and maximum error `1.64e-14`.
 
 ## How it works
 
@@ -103,9 +103,9 @@ This is learned function approximation, but it is not an MLP: training discovers
 The portable scalar solver is header-only:
 
 ```cpp
-#include <fastlambert_v2/lambert.hpp>
+#include <fastlambert/lambert.hpp>
 
-auto result = fastlambert_v2::solve(
+auto result = fastlambert::solve(
     {5000.0, 10000.0, 2100.0},
     {-14600.0, 2500.0, 7000.0},
     3600.0,
@@ -120,7 +120,7 @@ c++ -O3 -std=c++17 -Iinclude examples/minimal.cpp -o minimal
 ./minimal
 ```
 
-The C batch ABI is declared in [`include/fastlambert_v2/c_api.h`](include/fastlambert_v2/c_api.h). Do not compile with `-ffast-math`; input guards, compensated arithmetic, and residual checks depend on IEEE behavior.
+The C batch ABI is declared in [`include/fastlambert/c_api.h`](include/fastlambert/c_api.h). Do not compile with `-ffast-math`; input guards, compensated arithmetic, and residual checks depend on IEEE behavior.
 
 ## Reproduce
 
@@ -150,7 +150,7 @@ python -m twine check dist/*
 
 ## Scope
 
-Fastlambert Next currently supports zero-revolution, unperturbed two-body transfers in binary64. It does not provide multi-revolution branches, perturbations, sensitivities, a GPU kernel, AVX2/NEON dispatch, an explicit plane for collinear inputs, interval-certified errors, or flight qualification. The portable scalar backend is included, but the headline speedup does not apply to it.
+Fastlambert currently supports zero-revolution, unperturbed two-body transfers in binary64. It does not provide multi-revolution branches, perturbations, sensitivities, a GPU kernel, AVX2/NEON dispatch, an explicit plane for collinear inputs, interval-certified errors, or flight qualification. The portable scalar backend is included, but the headline speedup does not apply to it.
 
 ## References
 

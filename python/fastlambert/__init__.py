@@ -1,4 +1,4 @@
-"""NumPy interface to Fastlambert Next."""
+"""NumPy interface to Fastlambert."""
 from __future__ import annotations
 
 import ctypes as ct
@@ -40,9 +40,9 @@ def _library():
     global _LIB
     if _LIB is None:
         suffix = "dylib" if sys.platform == "darwin" else "so"
-        override = os.environ.get("FASTLAMBERT2_LIBRARY")
+        override = os.environ.get("FASTLAMBERT_LIBRARY")
         packaged = _packaged_library()
-        source_build = Path(__file__).resolve().parents[2] / "build" / f"libfastlambert2.{suffix}"
+        source_build = Path(__file__).resolve().parents[2] / "build" / f"libfastlambert.{suffix}"
         path = Path(override) if override else packaged or source_build
         if not path.is_file():
             raise FileNotFoundError(
@@ -52,7 +52,7 @@ def _library():
         p = ct.POINTER(ct.c_double)
         ip = ct.POINTER(ct.c_int)
         sp = ct.POINTER(ct.c_size_t)
-        lib.fl2_batch.argtypes = [
+        lib.fl_batch.argtypes = [
             ct.c_size_t,
             p,
             p,
@@ -65,8 +65,8 @@ def _library():
             p,
             sp,
         ]
-        lib.fl2_batch.restype = ct.c_size_t
-        lib.fl2_backend.restype = ct.c_char_p
+        lib.fl_batch.restype = ct.c_size_t
+        lib.fl_backend.restype = ct.c_char_p
         _LIB = lib
     return _LIB
 
@@ -115,7 +115,7 @@ def solve_batch(
     lib = _library()
     p = ct.POINTER(ct.c_double)
     ip = ct.POINTER(ct.c_int)
-    lib.fl2_batch(
+    lib.fl_batch(
         n,
         a.ctypes.data_as(p),
         b.ctypes.data_as(p),
@@ -138,7 +138,7 @@ def solve_batch(
         v2,
         status,
         residual,
-        lib.fl2_backend().decode(),
+        lib.fl_backend().decode(),
         *map(int, counts),
     )
 

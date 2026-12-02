@@ -33,14 +33,14 @@ plt.rcParams.update(
         "figure.facecolor": "white",
         "axes.facecolor": "white",
         "savefig.facecolor": "white",
-        "svg.hashsalt": "fastlambert-next",
+        "svg.hashsalt": "fastlambert",
     }
 )
 
 
 def finish(fig: plt.Figure, name: str) -> None:
     ASSETS.mkdir(exist_ok=True)
-    metadata = {"Creator": "Fastlambert Next", "Date": "2026-11-01"}
+    metadata = {"Creator": "fastlambert", "Date": "2026-11-01"}
     svg_path = ASSETS / f"{name}.svg"
     fig.savefig(svg_path, bbox_inches="tight", metadata=metadata)
     svg_path.write_text(
@@ -69,12 +69,12 @@ def throughput_plot() -> None:
         "Gooding_fixed",
     ]
     method_label = {
-        "v2_avx512_batch": "Fastlambert Next (AVX-512)",
+        "v2_avx512_batch": "fastlambert (AVX-512)",
         "ivLam2_native_batch": "ivLam2 native batch",
         "ivLam2": "ivLam2 individual",
         "PyKEP_assembled": "PyKEP assembled kernel",
-        "v1_scalar": "Fastlambert v1 scalar",
-        "v2_scalar": "Fastlambert Next scalar",
+        "v1_scalar": "fastlambert v1 scalar",
+        "v2_scalar": "fastlambert scalar",
         "Gooding_fixed": "Gooding (FAT)",
     }
     workloads = [("0", "Mixed"), ("1", "Short elliptic"), ("2", "Broad time")]
@@ -128,10 +128,10 @@ def accuracy_plot() -> None:
     summary = data["all"]
     failures = data["failures"]
     methods = [
-        ("v2_batch_error", "Fastlambert Next (AVX-512)"),
-        ("v2_error", "Fastlambert Next scalar"),
+        ("v2_batch_error", "fastlambert (AVX-512)"),
+        ("v2_error", "fastlambert scalar"),
         ("ivLam2_error", "ivLam2 v2.50"),
-        ("v1_error", "Fastlambert v1"),
+        ("v1_error", "fastlambert v1"),
         ("Gooding_error", "Gooding (FAT)"),
         ("Izzo_FAT_error", "Izzo (FAT)"),
     ]

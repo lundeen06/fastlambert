@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#ifndef FL2_EXPERT_MODEL
-#define FL2_EXPERT_MODEL "expert_16_32_5.hpp"
+#ifndef FL_EXPERT_MODEL
+#define FL_EXPERT_MODEL "expert_16_32_5.hpp"
 #endif
-#include FL2_EXPERT_MODEL
+#include FL_EXPERT_MODEL
 #include <cmath>
-namespace fastlambert_v2 { namespace detail {
+namespace fastlambert { namespace detail {
 inline bool expert_predict(double l,double q,double T,double &w) {
     if(!(l>0 && q>0 && q<=.4 && T>0))return false;
     const double tau=T/q,z=T*tau;

@@ -11,7 +11,7 @@ def table(head,rows):
  add('| '+' | '.join(head)+' |');add('| '+' | '.join(['---']*len(head))+' |')
  for row in rows:add('| '+' | '.join(map(str,row))+' |')
  add()
-add('# Fastlambert Next: measured results and limitations\n')
+add('# Fastlambert: measured results and limitations\n')
 add('Experimental v0.2, November 1, 2026. Final production source was frozen before the two fresh-data throughput runs. No fast-math, GPU or multithreading was used. All timings below are **full Cartesian solve throughput**, not isolated-call latency. The fastest backend is eight-wide binary64 AVX-512 on one CPU thread.\n')
 add('## 1. Primary held-out speed comparison\n')
 add(f"CPU: **{a['cpu']}**. GCC/GFortran **{a['compiler']}**, `-O3 -march=native`, CPU affinity 0. {a['n']:,} inputs per workload, {a['rounds']} randomized timing rounds, two warmup passes, seed {a['seed']}. Output writes and residual guards are included. Reference initialization and input generation are excluded.\n")

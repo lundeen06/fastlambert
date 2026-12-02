@@ -12,7 +12,7 @@ if np.finfo(np.longdouble).nmant < 63:
 subprocess.run([os.environ.get('CXX','c++'),'-O3','-std=c++17','-shared','-fPIC',str(R/'tools/labels.cpp'),'-o',str(R/'tools/labels.so')],check=True)
 import train_expert as t
 c=t.fit(16,32,5)
-t.export(c,R/'include/fastlambert_v2/expert_16_32_5.hpp')
+t.export(c,R/'include/fastlambert/expert_16_32_5.hpp')
 rng=np.random.default_rng(202611011340)
 q=rng.uniform(0,.4,100000);z=rng.uniform(0,4,100000)
 q=np.r_[q,np.full(1000,.4),np.full(1000,1e-10),np.linspace(.000001,.4,1000)]

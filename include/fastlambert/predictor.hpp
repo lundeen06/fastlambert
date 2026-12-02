@@ -6,7 +6,7 @@
 #include <cstring>
 #include <limits>
 
-namespace fastlambert_v2 { namespace detail {
+namespace fastlambert { namespace detail {
 inline constexpr int predictor_nl=20,predictor_nt=38;
 alignas(64) inline constexpr double predictor_coeff[20][38][5][5]={
   {
@@ -848,4 +848,4 @@ inline bool predict_w(double lambda,double T,double &w) noexcept {
     return std::isfinite(w) && w>0.0;
 }
 inline bool predict_x(double lambda,double T,double &x) noexcept {double w;if(!predict_w(lambda,T,w))return false;x=w-1.0;return true;}
-}} // namespace fastlambert_v2::detail
+}} // namespace fastlambert::detail

@@ -13,7 +13,7 @@ def main():
  run([sys.executable,v1/'bench/fetch_references.py','--fortran',FC]);run([sys.executable,fat/'build.py','--fortran',FC])
  run(['make','build/libfastlambert.so'],v1)
  iv=v1/'bench/third_party/ivLam2/ivLamV2p50_739981p74401/fortranInterface'
- run([CXX,'-O3','-march=native','-std=c++17','-DENABLE_GOODING','-DENABLE_FAT_IZZO','-I'+str(R/'include'),'-I'+str(v1/'include'),bench/'compare.cpp',iv/'ivLamRuntime.o',fat/'fat_reference.o','-lgfortran','-lquadmath','-lmvec','-lm','-o',bench/'compare'])
+ run([CXX,'-O3','-march=native','-std=c++17','-DENABLE_GOODING','-DENABLE_FAT_IZZO','-I'+str(v1/'include'),'-I'+str(R/'include'),bench/'compare.cpp',iv/'ivLamRuntime.o',fat/'fat_reference.o','-lgfortran','-lquadmath','-lmvec','-lm','-o',bench/'compare'])
  pic=bench/'reference_pic';pic.mkdir(exist_ok=True)
  run([FC,'-O3','-march=native','-fPIC','-ffree-line-length-none','-c',iv/'ivLamRuntime_clean.f90','-o','iv.o'],pic)
  files=['kind_module.F90','numbers_module.f90','vector_module.f90','lambert_module_runtime.f90','gooding_fixed.f90','c_adapter.f90']

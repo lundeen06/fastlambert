@@ -3,7 +3,7 @@ from pathlib import Path
 import sys, json
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'python'))
-from fastlambert2 import solve_batch
+from fastlambert import solve_batch
 checks=0
 
 def check(c):

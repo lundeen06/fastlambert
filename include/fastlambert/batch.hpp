@@ -8,7 +8,7 @@
 
 extern "C" __m512d _ZGVeN8vv_atan2(__m512d, __m512d);
 extern "C" __m512d _ZGVeN8v_asinh(__m512d);
-namespace fastlambert_v2 { namespace simd {
+namespace fastlambert { namespace simd {
 using M=__mmask8;
 struct V {
     __m512d z;
@@ -248,8 +248,8 @@ inline BatchCounters solve_batch(std::size_t n,const double*r1,const double*r2,c
             if((good>>j)&1){status[i+j]=0;counts.vector_successes++;}
             else{
                 const auto k=i+j;
-                auto out=(lw[k]==0||lw[k]==1)?fastlambert_v2::solve({r1[3*k],r1[3*k+1],r1[3*k+2]},
-                    {r2[3*k],r2[3*k+1],r2[3*k+2]},dt[k],mu,lw[k]!=0):fastlambert_v2::Result{};
+                auto out=(lw[k]==0||lw[k]==1)?fastlambert::solve({r1[3*k],r1[3*k+1],r1[3*k+2]},
+                    {r2[3*k],r2[3*k+1],r2[3*k+2]},dt[k],mu,lw[k]!=0):fastlambert::Result{};
                 status[k]=static_cast<int>(out.status);
                 v1[3*k]=out.v1.x;v1[3*k+1]=out.v1.y;v1[3*k+2]=out.v1.z;
                 v2[3*k]=out.v2.x;v2[3*k+1]=out.v2.y;v2[3*k+2]=out.v2.z;
@@ -259,8 +259,8 @@ inline BatchCounters solve_batch(std::size_t n,const double*r1,const double*r2,c
         }
     }
     for(;i<n;i++){
-        const auto out=(lw[i]==0||lw[i]==1)?fastlambert_v2::solve({r1[3*i],r1[3*i+1],r1[3*i+2]},
-                    {r2[3*i],r2[3*i+1],r2[3*i+2]},dt[i],mu,lw[i]!=0):fastlambert_v2::Result{};
+        const auto out=(lw[i]==0||lw[i]==1)?fastlambert::solve({r1[3*i],r1[3*i+1],r1[3*i+2]},
+                    {r2[3*i],r2[3*i+1],r2[3*i+2]},dt[i],mu,lw[i]!=0):fastlambert::Result{};
         v1[3*i]=out.v1.x;v1[3*i+1]=out.v1.y;v1[3*i+2]=out.v1.z;
         v2[3*i]=out.v2.x;v2[3*i+1]=out.v2.y;v2[3*i+2]=out.v2.z;
         status[i]=static_cast<int>(out.status);
@@ -269,4 +269,4 @@ inline BatchCounters solve_batch(std::size_t n,const double*r1,const double*r2,c
     }
     return counts;
 }
-}} // namespace fastlambert_v2::simd
+}} // namespace fastlambert::simd

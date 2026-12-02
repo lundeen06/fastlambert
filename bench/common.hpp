@@ -2,7 +2,9 @@
 // Extended comparison; includes the original reproducible data generator.
 // Does not change any production solver or original benchmark result.
 #define main original_benchmark_main
+#define fastlambert fastlambert_v1
 #include "../references/v1/bench/benchmark.cpp"
+#undef fastlambert
 #undef main
 #ifdef ENABLE_GOODING
 #include "../references/gooding/fat_reference.hpp"
